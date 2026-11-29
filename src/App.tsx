@@ -172,10 +172,13 @@ function App() {
 
     //console.log(uri_nameUID, startingTagDataRef)
 
-    setSelectedEntry({
-        entryType: uri_entryType ?? "",
-        tagDataRef: startingTagDataRef,
-    })
+    // If data is loaded and if there is even something
+    if (bIsTagDataLoaded && uri_nameUID) {
+      setSelectedEntry({
+          entryType: uri_entryType ?? "",
+          tagDataRef: startingTagDataRef,
+      })
+    }
   }, [bIsTagDataLoaded])
   // Goal is that this runs once
   // Or bIsTagDataLoaded to compensate for networking delay
@@ -187,8 +190,7 @@ function App() {
       // Event listener stuff
       function handlePopState(event: PopStateEvent) {
           //console.log("Backwards/Forwards Nav");
-          //console.log(event.state);
-          console.log(event)
+          //console.log(event);
 
           let lookupTagRef = GetEntryFromTagDataRoot_Lookup(
             event.state.entryType as keyof ITagDataRoot_JSON,
@@ -253,11 +255,20 @@ function App() {
         window.location.href
     );
 
-    // Change title after push back.
-    document.title = `${SiteConfig.SiteTitle} - ${selectionData.tagDataRef?.NameUID}`
+    // Title is changed in an useEffect
 
     setSelectedEntry(selectionData)
   }, [setSelectedEntry])
+
+
+  useEffect(function() {
+    // Update the title
+    document.title =
+      selectedEntry?.tagDataRef
+        ? `${SiteConfig.SiteTitle} - ${selectedEntry?.tagDataRef?.NameUID}`
+        : SiteConfig.SiteTitle
+
+  }, [selectedEntry])
   
   
   //const tagList_Node = undefined
